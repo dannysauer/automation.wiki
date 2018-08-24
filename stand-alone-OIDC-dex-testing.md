@@ -1,14 +1,24 @@
 # Bring up a cluster w/ the OIDC code enabled.
+1. Set up dev environment (which you've probably already done)
+   ```
+   git clone git@github.com:kubic-project/automation
+   cd automation
+   ./caasp-devenv --setup
+   ```
 1. check out oidc-aware velum
-   * cd ../velum
-   * git remote add dannysauer git@github.com:dannysauer/velum
-   * git fetch dannysauer
-   * git checkout dannysauer/oidc
+   ```
+   cd ../velum
+   git remote add dannysauer git@github.com:dannysauer/velum
+   git fetch dannysauer
+   git checkout dannysauer/oidc
+   ```
 1. check out oidc-aware salt
-   * cd ../salt
-   * git remote add dannysauer git@github.com:dannysauer/salt
-   * git fetch dannysauer
-   * git checkout dannysauer/oidc
+   ```
+   cd ../salt
+   git remote add dannysauer git@github.com:dannysauer/salt
+   git fetch dannysauer
+   git checkout dannysauer/oidc
+   ```
 1. `cd ../automation && caasp-dev --build` (with whatever other options)
 1. ssh admin and add MySQL table (until table is automated with bootstrap)
    * 
@@ -27,6 +37,7 @@
    * set the `issuer:` URL to match the DNS host name of your development machine.  Note that this hostname must resolve _via DNS_ from the master and worker nodes running the dex_dex container.  You can check this via: `docker exec _container_id_ ping -c 1 _host_name_`.  You should get a response back, and it should show the IP address of the host.  The URL used as the issuer _must_ be exactly the URL you use in the OIDC provider URL field in Vellum"
    * If you do not have a DNS-resolvable name, you can set up dnsmasq to provide DNs services.  It's already installed, so trivial to configure.  If you already have the FQDN in /etc/hosts, all you should need to do is start dnsmasq.  It'll read /etc/hosts and create DNS entries from that.  Then just point /etc/resolv.conf at 127.0.0.1.  There are various other ways to do this, including creating a file in /etc/dnsmasq.d with 'address=/my.host.com/192.168.1.1' or starting dnsmasq with the `--address=` argument formatted exactly the same way (`/host/ip`)
 1. in the root directory of the checkout (where docker-compose.yml is), run `docker-compose up`
+   * it might be good to do this in screen or tmux or similar; you'll want to leave this running for testing
    * output should look roughly like this:
    ```
    sauer@lightning:~/dev/dex$ docker-compose up
