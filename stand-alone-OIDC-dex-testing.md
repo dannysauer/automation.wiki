@@ -10,7 +10,7 @@
    cd ../velum
    git remote add dannysauer git@github.com:dannysauer/velum
    git fetch dannysauer
-   git checkout dannysauer/oidc
+   git checkout dannysauer/oidc_support_3
    ```
 1. check out oidc-aware salt
    ```
@@ -89,3 +89,6 @@
 1. You should be redirected to Velum and be presented with a kubeconfig for the user you selected in the previous step
 1. You should also see a log message in the dex window; success with the mock option looks like this:
    `dex_1   | time="2018-08-24T19:15:15Z" level=info msg="login successful: connector \"mock\", username=\"Kilgore Trout\", email=\"kilgore@kilgore.trout\", groups=[\"authors\"]"`
+
+# clean up testing environment
+1. `./caasp-devenv --destroy`
