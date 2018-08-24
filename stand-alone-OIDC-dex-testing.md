@@ -19,7 +19,7 @@
    git fetch dannysauer
    git checkout dannysauer/oidc
    ```
-1. `cd ../automation && caasp-dev --build` (with whatever other options)
+1. `cd ../automation && ./caasp-dev --build` (with whatever other options)
 1. ssh admin and add MySQL table (until table is automated with bootstrap)
    * 
 1. `caasp-dev --bootstrap` or manually bootstrap
