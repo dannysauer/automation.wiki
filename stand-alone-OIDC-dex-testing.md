@@ -1,9 +1,18 @@
 # Bring up a cluster w/ the OIDC code enabled.
 1. check out oidc-aware velum
+   * cd ../velum
+   * git remote add dannysauer git@github.com:dannysauer/velum
+   * git fetch dannysauer
+   * git checkout dannysauer/oidc
 1. check out oidc-aware salt
-1. `caasp-dev --build`
-1. ssh admin and add MySQL table
-1. `caasp-dev --bootstrap`
+   * cd ../salt
+   * git remote add dannysauer git@github.com:dannysauer/salt
+   * git fetch dannysauer
+   * git checkout dannysauer/oidc
+1. `cd ../automation && caasp-dev --build` (with whatever other options)
+1. ssh admin and add MySQL table (until table is automated with bootstrap)
+   * 
+1. `caasp-dev --bootstrap` or manually bootstrap
 
 # Bring up the stand-alone dex OIDC Provider (OP)
 1. Check out "contained" branch on the dex fork at github.com/dannysauer/dex
@@ -67,3 +76,5 @@
    * Log in with email: use the email and password from the example config (defaults are admin@example.com/password)
    * Log in with Example: use the "mock" provider in dex, which doesn't prompt for anything, just returns success
 1. You should be redirected to Velum and be presented with a kubeconfig for the user you selected in the previous step
+1. You should also see a log message in the dex window; success with the mock option looks like this:
+   `dex_1   | time="2018-08-24T19:15:15Z" level=info msg="login successful: connector \"mock\", username=\"Kilgore Trout\", email=\"kilgore@kilgore.trout\", groups=[\"authors\"]"`
