@@ -17,12 +17,28 @@
    cd ../salt
    git remote add dannysauer git@github.com:dannysauer/salt
    git fetch dannysauer
-   git checkout dannysauer/oidc
+   git checkout dannysauer/oidc_support
+   #git remote add nanoscopic git@github.com:nanoscopic/salt
+   #git fetch nanoscopic
+   #git checkout nanoscopic/oidc
    ```
-1. `cd ../automation && ./caasp-dev --build` (with whatever other options)
+1. `cd ../automation && ./caasp-devenv --build` (with whatever other options, like `-L provo`)
 1. ssh admin and add MySQL table (until table is automated with bootstrap)
-   * 
-1. `caasp-dev --bootstrap` or manually bootstrap
+   * I use `admin_mysql` from my .bashrc, which is essentially David's function.  However it happens, get to a mysql prompt and paste this:
+   ```
+   CREATE TABLE `dex_connectors_oidc` (
+     `id` int(2) auto_increment PRIMARY KEY,
+     `created_at` datetime,
+     `updated_at` datetime,
+     `name` varchar(255),
+     `provider_url` varchar(255),
+     `client_id` varchar(255),
+     `client_secret` varchar(255),
+     `callback_url` varchar(2048) DEFAULT 'http://127.0.0.1:5556/callback',
+     `basic_auth` boolean DEFAULT 1 NOT NULL);
+   ```
+
+1. `caasp-devenv --bootstrap` or manually bootstrap
 
 # Bring up the stand-alone dex OIDC Provider (OP)
 1. Check out "contained" branch on the dex fork at github.com/dannysauer/dex
