@@ -24,34 +24,38 @@
    ```
 1. `cd ../automation && ./caasp-devenv --build` (with whatever other options, like `-L provo`)
 1. ssh admin and add MySQL table (until table is automated with bootstrap)
-   * I use `admin_mysql` from my .bashrc, which is essentially David's function.  However it happens, get to a mysql prompt and paste this:
-   ```
-   CREATE TABLE `dex_connectors_oidc` (
-     `id` int(2) auto_increment PRIMARY KEY,
-     `created_at` datetime,
-     `updated_at` datetime,
-     `name` varchar(255),
-     `provider_url` varchar(255),
-     `client_id` varchar(255),
-     `client_secret` varchar(255),
-     `callback_url` varchar(2048) DEFAULT 'http://127.0.0.1:5556/callback',
-     `basic_auth` boolean DEFAULT 1 NOT NULL);
-   ```
+   * I use `admin_mysql` from my .bashrc, which is essentially David's function.  However it happens, get to a mysql prompt on the admin node and paste this:
+     ```
+     CREATE TABLE `dex_connectors_oidc` (
+       `id` int(2) auto_increment PRIMARY KEY,
+       `created_at` datetime,
+       `updated_at` datetime,
+       `name` varchar(255),
+       `provider_url` varchar(255),
+       `client_id` varchar(255),
+       `client_secret` varchar(255),
+       `callback_url` varchar(2048) DEFAULT 'http://127.0.0.1:5556/callback',
+       `basic_auth` boolean DEFAULT 1 NOT NULL);
+     ```
 
-1. `caasp-devenv --bootstrap` or manually bootstrap
+1. `./caasp-devenv --bootstrap` or manually bootstrap
 
 # Bring up the stand-alone dex OIDC Provider (OP)
 1. Check out "contained" branch on the dex fork at github.com/dannysauer/dex
-   1. git clone git@github.com:dannysauer/dex.git
-   1. cd dex
-   1. git checkout contained
+   ```
+   git clone git@github.com:dannysauer/dex.git
+   cd dex
+   git checkout contained
+   ```
 1. (optional) merge in the upstream dex code from github.com/dex/dex in the very unlikely event that there's been an important change which affects the example config file.
-   1. git remote add upstream git@github.com:coreos/dex.git
-   1. git fetch upstream
-   1. git rebase upstream/master
+   ```
+   git remote add upstream git@github.com:coreos/dex.git
+   git fetch upstream
+   git rebase upstream/master
+   ```
 1. edit examples/config-dev.yaml
    * set the `issuer:` URL to match the DNS host name of your development machine.  Note that this hostname must resolve _via DNS_ from the master and worker nodes running the dex_dex container.  You can check this via: `docker exec _container_id_ ping -c 1 _host_name_`.  You should get a response back, and it should show the IP address of the host.  The URL used as the issuer _must_ be exactly the URL you use in the OIDC provider URL field in Vellum"
-   * If you do not have a DNS-resolvable name, you can set up dnsmasq to provide DNs services.  It's already installed, so trivial to configure.  If you already have the FQDN in /etc/hosts, all you should need to do is start dnsmasq.  It'll read /etc/hosts and create DNS entries from that.  Then just point /etc/resolv.conf at 127.0.0.1.  There are various other ways to do this, including creating a file in /etc/dnsmasq.d with 'address=/my.host.com/192.168.1.1' or starting dnsmasq with the `--address=` argument formatted exactly the same way (`/host/ip`)
+   * If you do not have a DNS-resolvable name, you can set up dnsmasq to provide DNs services.  It's already installed, so trivial to configure.  If you already have the FQDN in /etc/hosts, all you should need to do is start dnsmasq.  It'll read /etc/hosts and create DNS entries from that.  Then just point /etc/resolv.conf at 127.0.0.1 and you're set.  There are various other ways to do this, including creating a file in /etc/dnsmasq.d with 'address=/my.host.com/192.168.1.1' or starting dnsmasq with the `--address=` argument formatted exactly the same way (`/host/ip`).  There are also other solutions online.  A full explanation is out of scope for this document.
 1. in the root directory of the checkout (where docker-compose.yml is), run `docker-compose up`
    * it might be good to do this in screen or tmux or similar; you'll want to leave this running for testing
    * output should look roughly like this:
