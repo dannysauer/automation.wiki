@@ -1,24 +1,69 @@
 # Bring up a cluster w/ the OIDC code enabled.
-1. check out oidc-aware vellum
+1. check out oidc-aware velum
 1. check out oidc-aware salt
 1. `caasp-dev --build`
 1. ssh admin and add MySQL table
 1. `caasp-dev --bootstrap`
 
 # Bring up the stand-alone dex OIDC Provider (OP)
-1. Check out "contained" branch on my dex fork from github.com/dannysauer/dex
+1. Check out "contained" branch on the dex fork at github.com/dannysauer/dex
    1. git clone git@github.com:dannysauer/dex.git
    1. cd dex
    1. git checkout contained
-1. (optional) merge in the upstream dex code from github.com/dex/dex in the unlikely event that there's been an important change which affects the example config file.
+1. (optional) merge in the upstream dex code from github.com/dex/dex in the very unlikely event that there's been an important change which affects the example config file.
    1. git remote add upstream git@github.com:coreos/dex.git
    1. git fetch upstream
    1. git rebase upstream/master
 1. edit examples/config-dev.yaml
    * set the `issuer:` URL to match the DNS host name of your development machine.  Note that this hostname must resolve _via DNS_ from the master and worker nodes running the dex_dex container.  You can check this via: `docker exec _container_id_ ping -c 1 _host_name_`.  You should get a response back, and it should show the IP address of the host.  The URL used as the issuer _must_ be exactly the URL you use in the OIDC provider URL field in Vellum"
+   * If you do not have a DNS-resolvable name, you can set up dnsmasq to provide DNs services.  It's already installed, so trivial to configure.  If you already have the FQDN in /etc/hosts, all you should need to do is start dnsmasq.  It'll read /etc/hosts and create DNS entries from that.  Then just point /etc/resolv.conf at 127.0.0.1.  There are various other ways to do this, including creating a file in /etc/dnsmasq.d with 'address=/my.host.com/192.168.1.1' or starting dnsmasq with the `--address=` argument formatted exactly the same way (`/host/ip`)
 1. in the root directory of the checkout (where docker-compose.yml is), run `docker-compose up`
-   * output should look vaguely like this:
+   * output should look roughly like this:
+   ```
+   sauer@lightning:~/dev/dex$ docker-compose up
+   Creating network "dex_default" with the default driver
+   Pulling base (quay.io/coreos/dex:v2.10.0)...
+   v2.10.0: Pulling from coreos/dex
+   b7f33cc0b48e: Pull complete
+   96c6683a1922: Pull complete
+   33da7a543060: Pull complete
+   173c3af97bf2: Pull complete
+   Digest: sha256:218f898d8f0cbbb190c76404bb13d599ac64c64384a999472e2278ed4e34496f
+   Status: Downloaded newer image for quay.io/coreos/dex:v2.10.0
+   Creating dex_base_1 ... done
+   Creating dex_dex_1  ... done
+   Attaching to dex_base_1, dex_dex_1
+   base_1  | dex Version: v2.10.0
+   base_1  | Go Version: go1.9.2
+   base_1  | Go OS/ARCH: linux amd64
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config using log level: debug"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config issuer: http://lightning.home.dannysauer.com:5556/dex"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config storage: sqlite3"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config static client: example-app"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config connector: mock"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config connector: local passwords enabled"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config response types accepted: [code]"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config skipping approval screen"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="listening (http/telemetry) on 0.0.0.0:5558"
+   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="listening (http) on 0.0.0.0:5556"
+   dex_base_1 exited with code 0
+   ```
 
-
-# Configure the OIDC provider in vellum
-1. log in to 
+# Configure and test the OIDC provider in velum
+1. log in to admin.devenv.caasp.suse.net
+1. under settings, click `new oidc provider`
+1. fill in the values
+   * name is arbitrary (will be the string the user generally sees)
+   * Endpoint URL is the is the same as the issuer from the config file
+   * callback URL should be Kubernetes callback URL: `https://kube-api-x1.devenv.caasp.suse.net:32000/callback` (in config file's static client list)
+   * leave basic auth on (turning it off is for rare non-compliant OPs)
+   * client id is `example-app` (from the static clients in config file)
+   * client secret is `ZXhhbXBsZS1hcHAtc2VjcmV0` (from the static clients in config file)
+1. save and apply changes
+1. wait for orchestration to complete
+1. Go to https://admin.devenv.caasp.suse.net/oidc/
+1. Select the "Log in with X" button which matches the name you provided in the setup
+1. Select either option
+   * Log in with email: use the email and password from the example config (defaults are admin@example.com/password)
+   * Log in with Example: use the "mock" provider in dex, which doesn't prompt for anything, just returns success
+1. You should be redirected to Velum and be presented with a kubeconfig for the user you selected in the previous step
