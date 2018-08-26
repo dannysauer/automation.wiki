@@ -22,23 +22,7 @@
    #git fetch nanoscopic
    #git checkout nanoscopic/oidc
    ```
-1. `cd ../automation && ./caasp-devenv --build` (with whatever other options, like `-L provo`)
-1. ssh admin and add MySQL table (until table is automated with bootstrap)
-   * I use `admin_mysql` from my .bashrc, which is essentially David's function.  However it happens, get to a mysql prompt on the admin node and paste this:
-     ```
-     CREATE TABLE `dex_connectors_oidc` (
-       `id` int(2) auto_increment PRIMARY KEY,
-       `created_at` datetime,
-       `updated_at` datetime,
-       `name` varchar(255),
-       `provider_url` varchar(255),
-       `client_id` varchar(255),
-       `client_secret` varchar(255),
-       `callback_url` varchar(2048) DEFAULT 'http://127.0.0.1:5556/callback',
-       `basic_auth` boolean DEFAULT 1 NOT NULL);
-     ```
-
-1. `./caasp-devenv --bootstrap` or manually bootstrap
+1. `cd ../automation && ./caasp-devenv --build --bootstrap` (with whatever other options, like `-L provo`)
 
 # Bring up the stand-alone dex OIDC Provider (OP)
 1. Check out "composed" branch on the dex fork at github.com/dannysauer/dex
@@ -92,7 +76,9 @@
 # Configure and test the OIDC provider in velum
 1. log in to admin.devenv.caasp.suse.net
 1. under settings, click `new oidc provider`
-1. fill in the values
+1. put an "x" in all the fields, and hit save (these values are currently not saved)
+1. click on the "edit" button next to the newly-created "oidc_provider_1"
+1. fill in the values correctly
    * name is arbitrary (will be the string the user generally sees)
    * Endpoint URL is the is the same as the issuer from the config file
    * callback URL should be Kubernetes callback URL: `https://kube-api-x1.devenv.caasp.suse.net:32000/callback` (in config file's static client list)
