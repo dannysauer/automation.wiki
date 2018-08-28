@@ -5,14 +5,14 @@
    cd automation
    ./caasp-devenv --setup
    ```
-1. check out oidc-aware velum
+1. check out OIDC-aware velum
    ```
    cd ../velum
    git remote add dannysauer git@github.com:dannysauer/velum
    git fetch dannysauer
    git checkout dannysauer/oidc_support_3
    ```
-1. check out oidc-aware salt
+1. check out OIDC-aware salt
    ```
    cd ../salt
    git remote add dannysauer git@github.com:dannysauer/salt
@@ -39,7 +39,11 @@
    ```
 1. edit `examples/config-dev.yaml`
    * set the `issuer:` URL to match the DNS host name of your development machine.  Note that this hostname must resolve _via DNS_ from the master and worker nodes running the dex_dex container.  You can check this via: `docker exec _container_id_ ping -c 1 _host_name_`.  You should get a response back, and it should show the IP address of the host.  The URL used as the issuer _must_ be exactly the URL you use in the OIDC provider URL field in Vellum"
-   * If you do not have a DNS-resolvable name, you can set up dnsmasq to provide DNs services.  It's already installed, so trivial to configure.  If you already have the FQDN in /etc/hosts, all you should need to do is start dnsmasq.  It'll read /etc/hosts and create DNS entries from that.  Then just point /etc/resolv.conf at 127.0.0.1 and you're set.  There are various other ways to do this, including creating a file in /etc/dnsmasq.d with 'address=/my.host.com/192.168.1.1' or starting dnsmasq with the `--address=` argument formatted exactly the same way (`/host/ip`).  There are also other solutions online.  A full explanation is out of scope for this document.
+   * If you do not have a DNS-resolvable name, there are a variety of ways to fix that.  The easiest is to add an entry to the libvirt DNS resolver, which will make the hostname/IP mapping work from the VMs and containers within, but won't affect anything outside the cluster.  Say you're using `dexhost.do.main` as your issuer name, and it's listening on `192.168.0.213`.  Do this, and then retry the ping test above:
+     ```
+     virsh net-update caasp-dev-net add dns-host '<host ip="192.168.0.213"><hostname>dexhost.do.main</hostname></host>' --live --config
+     ```
+     Note that you can add multiple hostnames within the host, should that be necessary.
 1. in the root directory of the checkout (where docker-compose.yml is), run `docker-compose up`
    * it might be good to do this in screen or tmux or similar; you'll want to leave this running for testing
    * output should look roughly like this:
