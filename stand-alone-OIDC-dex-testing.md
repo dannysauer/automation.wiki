@@ -44,38 +44,15 @@
      virsh net-update caasp-dev-net add dns-host '<host ip="192.168.0.213"><hostname>dexhost.do.main</hostname></host>' --live --config
      ```
      Note that you can add multiple hostnames within the host, should that be necessary.
-1. in the root directory of the checkout (where docker-compose.yml is), run `docker-compose up`
-   * it might be good to do this in screen or tmux or similar; you'll want to leave this running for testing
+1. in the root directory of the checkout (where docker-compose.yml is), run `docker-compose up -d`
    * output should look roughly like this:
-   ```
-   sauer@lightning:~/dev/dex$ docker-compose up
-   Creating network "dex_default" with the default driver
-   Pulling base (quay.io/coreos/dex:v2.10.0)...
-   v2.10.0: Pulling from coreos/dex
-   b7f33cc0b48e: Pull complete
-   96c6683a1922: Pull complete
-   33da7a543060: Pull complete
-   173c3af97bf2: Pull complete
-   Digest: sha256:218f898d8f0cbbb190c76404bb13d599ac64c64384a999472e2278ed4e34496f
-   Status: Downloaded newer image for quay.io/coreos/dex:v2.10.0
-   Creating dex_base_1 ... done
-   Creating dex_dex_1  ... done
-   Attaching to dex_base_1, dex_dex_1
-   base_1  | dex Version: v2.10.0
-   base_1  | Go Version: go1.9.2
-   base_1  | Go OS/ARCH: linux amd64
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config using log level: debug"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config issuer: http://lightning.home.dannysauer.com:5556/dex"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config storage: sqlite3"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config static client: example-app"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config connector: mock"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config connector: local passwords enabled"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config response types accepted: [code]"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="config skipping approval screen"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="listening (http/telemetry) on 0.0.0.0:5558"
-   dex_1   | time="2018-08-24T18:45:28Z" level=info msg="listening (http) on 0.0.0.0:5556"
-   dex_base_1 exited with code 0
-   ```
+     ```
+     sauer@lightning:~/dev/dex$ docker-compose up -d
+     Starting dex_base_1 ... done
+     Starting dex_dex_1  ... done
+     sauer@lightning:~/dev/dex$ 
+     ```
+   * logs can be accessed using `docker-compose logs` in the dex directory; append a `-f` to equivocate `tail -f` on the log
 
 # Configure and test the OIDC provider in velum
 1. log in to admin.devenv.caasp.suse.net
@@ -97,8 +74,19 @@
    * Log in with email: use the email and password from the example config (defaults are admin@example.com/password)
    * Log in with Example: use the "mock" provider in dex, which doesn't prompt for anything, just returns success
 1. You should be redirected to Velum and be presented with a kubeconfig for the user you selected in the previous step
-1. You should also see a log message in the dex window; success with the mock option looks like this:
+1. You should also see a log message logged (use `docker-compose logs`); success with the mock option looks like this:
    `dex_1   | time="2018-08-24T19:15:15Z" level=info msg="login successful: connector \"mock\", username=\"Kilgore Trout\", email=\"kilgore@kilgore.trout\", groups=[\"authors\"]"`
 
-# clean up testing environment
-1. `./caasp-devenv --destroy`
+# Clean up testing environment
+1. Tear down the dex container
+   * In the dex directory: `docker-compose down`
+   * should look like this:
+     ```
+     sauer@lightning:~/dev/dex$ docker-compose down
+     Stopping dex_dex_1 ... done
+     Removing dex_base_1 ... done
+     Removing dex_dex_1  ... done
+     Removing network dex_default
+     ```
+1. Tear down the cluster
+   * In the automation directory:`./caasp-devenv --destroy`
