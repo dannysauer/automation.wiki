@@ -1,4 +1,4 @@
-So, re: reverting to a known-good state...  Why not use virsh snapshots?  I'd think you could create live snapshots once it's up and running:
+Why not use virsh snapshots?  I'd think you could create live snapshots once it's up and running:
 ```sauer@lightning:~/kubic.local> for D in $(sudo virsh list --name)
 do
   sudo virsh shutdown $D && watch -egn 1 sudo virsh domstate $D
