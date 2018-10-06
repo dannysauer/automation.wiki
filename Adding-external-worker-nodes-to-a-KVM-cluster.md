@@ -1,0 +1,45 @@
+Say this is your end goal:
+
+```
++-----------machine1--------------+                +-----machine2-----+
+|                                 |                |                  |
+| +--1.0--+          192.168.0.17 | 192.168.0.0/16 | 192.168.0.18     |
+| | admin +-------+          eth0 +----------------+ eth0             |
+| +-------+       |               |                |                  |
+|                 |               |                |                  |
+| +--2.0---+      |  +--0.1---+   |                +------------------+
+| | master +---------+ virbr0 |   |
+| +--------+      |  +--------+   |
+|                 |               |
+| +--3.0----+     |               |
+| | worker0 +-----+               |
+| +---------+    10.17.0.0/22     |
+|                                 |
++---------------------------------+
+```
+(credit to http://asciiflow.com/)
+
+We've got three VMs on machine1, connected to a virtual network with IPs in the range 10.17.0.0/22.  The admin node is 10.17.1.0, the, the master node is 10.17.2.0, and the worker node is 10.17.3.0.  The vibr0 interface is 10.17.0.1, and is configured as a bridge device.  Machine1 is on a 192.168.0.0 class C network with en ethernet interface assigned IP address 192.168.0.17, and machine2 is on the same network with address 192.168.0.18.  Both physical machines are in the same broadcast domain (so, hooked up to the same switch or similar - they can directly reach each other without a separate router).
+
+The first step is to build the first three nodes.  That's pretty simple with the caasp-kvm script.  Or with caasp-devenv, which just runs caasp-kvm.  The critical piece here is that the virtual network is configured with the forwarding mode as "routed", not the default "nat".  When using routed mode, the source IPs of the VMs are left unchanged when they exit the bridge device.  Terraform will do this for you if you do this:
+```
+sauer@lightning:~/kubic.local/automation/caasp-kvm$ grep route ./terraform.tfvars
+net_mode = "route"
+```
+If you're setting up networking yourself, this is what the XML looks like:
+```
+sauer@lightning:~/kubic.local/automation/caasp-kvm$ virsh net-dumpxml caasp-dev-net
+<network connections='1'>
+  <name>caasp-dev-net</name>
+  <forward mode='route'/>
+  <bridge name='virbr0' stp='on' delay='0'/>
+  <mac address='52:54:00:1b:f2:e1'/>
+  <domain name='devenv.caasp.suse.net'/>
+  <ip family='ipv4' address='10.17.0.1' prefix='22'>
+    <dhcp>
+      <range start='10.17.0.2' end='10.17.3.254'/>
+    </dhcp>
+  </ip>
+</network>
+```
+I think if you leave the `mac` out, a random one will be assigned.  The important part is the `forward mode`.  This will create a virtual network on vibr0, assign the first address in the network to vibr0, and start up a DHCP server on any devices connected to that network.  The bridge device can be thought of as a switch with a management interface.  Libvirt will also start up a DHCP server listening on that management interface.
