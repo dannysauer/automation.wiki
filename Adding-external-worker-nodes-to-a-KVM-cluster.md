@@ -1,13 +1,13 @@
 Say this is your end goal:
 
 ```
-+-----------machine1--------------+                +-----machine2-----+
-|                                 |                |                  |
-| +--1.0--+          192.168.0.17 | 192.168.0.0/16 | 192.168.0.18     |
-| | admin +-------+          eth0 +----------------+ eth0             |
-| +-------+       |               |                |                  |
-|                 |               |                |                  |
-| +--2.0---+      |  +--0.1---+   |                +------------------+
++-----------machine1--------------+                  +-----machine2-----+
+|                                 |                  |                  |
+| +--1.0--+          192.168.0.17 |  192.168.0.0/16  | 192.168.0.18     |
+| | admin +-------+          eth0 +------------------+ eth0             |
+| +-------+       |               |                  |                  |
+|                 |               |                  |                  |
+| +--2.0---+      |  +--0.1---+   |                  +------------------+
 | | master +---------+ virbr0 |   |
 | +--------+      |  +--------+   |
 |                 |               |
@@ -26,7 +26,7 @@ The first step is to build the first three nodes.  That's pretty simple with the
 sauer@lightning:~/kubic.local/automation/caasp-kvm$ grep route ./terraform.tfvars
 net_mode = "route"
 ```
-If you're setting up networking yourself, this is what the XML looks like:
+If you're setting up networking yourself, this is what the XML looks like (with the uuid pruned out):
 ```
 sauer@lightning:~/kubic.local/automation/caasp-kvm$ virsh net-dumpxml caasp-dev-net
 <network connections='1'>
@@ -43,3 +43,10 @@ sauer@lightning:~/kubic.local/automation/caasp-kvm$ virsh net-dumpxml caasp-dev-
 </network>
 ```
 I think if you leave the `mac` out, a random one will be assigned.  The important part is the `forward mode`.  This will create a virtual network on vibr0, assign the first address in the network to vibr0, and start up a DHCP server on any devices connected to that network.  The bridge device can be thought of as a switch with a management interface.  Libvirt will also start up a DHCP server listening on that management interface.
+
+Having edited the tfvars file, spin up the cluster using `automation/caasp-kvm/caasp-kvm --build -m 1 -w 1` or using whatever other crazy mechanism you'd prefer.  Do not bootstrap.
+
+Now there's the problem of building a physical machine.  One way to do that would be to build a VM with a direct network address and migrate it to qemu running on the VM.  If you're going to be testing GPU support, then you'd also alter the VM configuration to pass the PCI device through to the VM, which means running the physical host headless (since it couldn't use the video card any more).  But that sounds like work.  Easier to just install on the physical hardware.
+
+You can run the bare metal installation script on a VM, and configure your network's DHCP server to point machine2's MAC address at the provisioning VM.  But that also sounds hard.
+
