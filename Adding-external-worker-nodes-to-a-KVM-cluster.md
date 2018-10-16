@@ -50,3 +50,20 @@ Now there's the problem of building a physical machine.  One way to do that woul
 
 You can run the bare metal installation script on a VM, and configure your network's DHCP server to point machine2's MAC address at the provisioning VM.  But that also sounds hard.
 
+The easiest way is to boot the system using appropriate installation media, and configure using the cluster's autoyast config.  Interrupt the boot process, and add in `autoyast=http://10.17.1.0/autoyast` on the installer command line.  Then continue to boot.
+
+But wait, how will the machine be able to reach 10.17.1.0?  There's a routing problem here.  There are a few possible solutions, none of which are trivial.  All of them involve adding a route to 10.17.0.0/22 via 192.168.0.17.
+
+On my network, I use the ISC dhcp server.  So it's possible to add a static route to individual machines.  The config for a host named helium looks like:
+```
+        host helium {
+                option host-name "helium";
+                hardware ethernet bc:ae:c5:89:e6:0e;
+                option rfc3442-classless-static-routes 22, 10,17,0,0, 192,168,0,17
+                option ms-classless-static-routes      22, 10,17,0,0, 192,168,0,17
+                }
+```
+
+Another way to do this is to simply set 192.168.0.17 as the default router for this new machine.  That can be done on the kernel command line as well, using the `ip` command line parameter.  The format is `ip=<client-ip>:<server-ip>:<gw-ip>:<netmask>:<hostname>:<device>:<autoconf>:<dns0-ip>:<dns1-ip>:<ntp0-ip>`  So, if you just add `ip=::192.168.0.17` to the kernel command line, that'll override the router and keep .
+
+Note: the above doesn't work.  So don't do that. :/
