@@ -20,3 +20,5 @@ somefile
 sauer@lightning:~/kubic.local/automation$ grep /mnt/tmp /proc/mounts
 lightning:/srv/nfsroot /mnt/tmp nfs4 rw,relatime,vers=4.2,rsize=1048576,wsize=1048576,namlen=255,hard,proto=tcp,timeo=600,retrans=2,sec=sys,clientaddr=192.168.0.132,local_lock=none,addr=192.168.0.132 0 0
 ```
+
+Note that exporting a directory read-write to the world is typically an absurdly bad idea.
